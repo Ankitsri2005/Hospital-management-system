@@ -1,0 +1,31 @@
+service: hms-email-service
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: ap-south-1
+  stage: dev
+  environment:
+    SMTP_HOST: ${env:SMTP_HOST, 'smtp.gmail.com'}
+    SMTP_PORT: ${env:SMTP_PORT, '587'}
+    SMTP_USER: ${env:SMTP_USER, 'your@gmail.com'}
+    SMTP_PASS: ${env:SMTP_PASS, 'your-app-password'}
+    FROM_EMAIL: ${env:FROM_EMAIL, 'HMS System <your@gmail.com>'}
+
+functions:
+  sendEmail:
+    handler: handler.send_notification
+    events:
+      - http:
+          path: /send-email
+          method: post
+          cors: true
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3000

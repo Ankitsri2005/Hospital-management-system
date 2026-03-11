@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Book with Dr. {{ doctor.last_name }} – MediCare{% endblock %}
+{% block content %}
+
+<a href="{% url 'patient_dashboard' %}" class="btn btn-outline btn-sm" style="margin-bottom:20px">
+    <i class="fas fa-arrow-left"></i> Back to Dashboard
+</a>
+
+<!-- Doctor Profile -->
+<div class="card" style="margin-bottom:24px">
+    <div class="card-body">
+        <div style="display:flex;align-items:center;gap:20px">
+            <div style="width:70px;height:70px;border-radius:18px;background:linear-gradient(135deg,#0891b2,#0e7490);display:flex;align-items:center;justify-content:center;color:white;font-size:1.8rem;flex-shrink:0">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div>
+                <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700">Dr. {{ doctor.get_full_name }}</h2>
+                <span class="badge badge-blue" style="margin:6px 0;display:inline-flex">{{ doctor.specialization|default:"General Practice" }}</span>
+                <div style="color:#64748b;font-size:0.85rem"><i class="fas fa-envelope" style="margin-right:6px"></i>{{ doctor.email }}</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+                <div style="font-size:1.8rem;font-weight:700;color:#0891b2">{{ available_slots|length }}</div>
+                <div style="color:#64748b;font-size:0.82rem">slots available</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slots -->
+<div style="margin-bottom:16px">
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700">Available Time Slots</h3>
+    <p style="color:#64748b;font-size:0.85rem;margin-top:4px">Select a slot to book your appointment</p>
+</div>
+
+{% if available_slots %}
+<div class="grid grid-auto">
+    {% for slot in available_slots %}
+    <div class="card" style="padding:20px;border-left:4px solid #0891b2;transition:all 0.2s;cursor:pointer"
+         onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(8,145,178,0.15)'"
+         onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+            <span class="badge badge-green"><i class="fas fa-circle" style="font-size:0.5rem"></i> Available</span>
+            <span style="color:#64748b;font-size:0.78rem">{{ slot.date|date:"l" }}</span>
+        </div>
+        <div style="font-size:1rem;font-weight:700;margin-bottom:4px">
+            <i class="fas fa-calendar" style="color:#0891b2;margin-right:6px;font-size:0.85rem"></i>
+            {{ slot.date|date:"M j, Y" }}
+        </div>
+        <div style="color:#64748b;font-size:0.88rem;margin-bottom:16px">
+            <i class="fas fa-clock" style="font-size:0.8rem;margin-right:4px"></i>
+            {{ slot.start_time|time:"h:i A" }} – {{ slot.end_time|time:"h:i A" }}
+        </div>
+        <button class="btn btn-primary btn-full btn-sm"
+            data-slot-id="{{ slot.id }}"
+            data-slot-date="{{ slot.date|date:'M j, Y' }}"
+            data-slot-time="{{ slot.start_time|time:'h:i A' }}"
+            onclick="openBookModal(this.dataset.slotId, this.dataset.slotDate + ' at ' + this.dataset.slotTime)">
+            <i class="fas fa-calendar-plus"></i> Book This Slot
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty" style="padding:64px 24px">
+        <div class="empty-icon" style="font-size:3rem"><i class="fas fa-calendar-times"></i></div>
+        <h4>No available slots</h4>
+        <p>Dr. {{ doctor.last_name }} has no upcoming availability right now.<br>Please check back later.</p>
+        <a href="{% url 'patient_dashboard' %}#doctors" class="btn btn-primary" style="margin-top:16px">
+            <i class="fas fa-arrow-left"></i> View Other Doctors
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Booking Modal -->
+<div class="modal-overlay" id="bookModal">
+    <div class="modal-box">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+            <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);display:flex;align-items:center;justify-content:center">
+                <i class="fas fa-calendar-check" style="color:#10b981"></i>
+            </div>
+            <div class="modal-title">Confirm Booking</div>
+        </div>
+        <p class="modal-sub">
+            You're booking an appointment with <strong>Dr. {{ doctor.get_full_name }}</strong><br>
+            <span id="slotInfo" style="color:#0891b2;font-weight:600"></span>
+        </p>
+
+        <form method="post" id="bookForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Notes for doctor (optional)</label>
+                <textarea name="notes" class="form-control" rows="3"
+                    placeholder="Describe your symptoms or reason for visit..."
+                    style="resize:none"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline btn-full" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-success btn-full">
+                    <i class="fas fa-check"></i> Confirm Appointment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function openBookModal(slotId, slotInfo) {
+    document.getElementById('slotInfo').textContent = '📅 ' + slotInfo;
+    document.getElementById('bookForm').action = '/appointments/patient/book/' + slotId + '/';
+    document.getElementById('bookModal').classList.add('open');
+}
+function closeModal() {
+    document.getElementById('bookModal').classList.remove('open');
+}
+document.getElementById('bookModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+{% endblock %}

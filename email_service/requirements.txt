@@ -1,0 +1,3 @@
+# These are auto-included in Lambda runtime
+# For local testing only:
+# pip install -r requirements.txt

@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard – MediCare{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Good day, Dr. {{ user.last_name }} 👨‍⚕️</h1>
+    <p>{{ user.specialization|default:"General Practice" }} · Manage your availability and appointments</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-4" style="margin-bottom:24px">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#e0f7fa,#b2ebf2)">
+            <i class="fas fa-calendar-alt" style="color:#0891b2"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ slots.count }}</div>
+            <div class="stat-label">Total Slots</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)">
+            <i class="fas fa-clock" style="color:#10b981"></i>
+        </div>
+        <div>
+            <div class="stat-value" style="color:#10b981">
+                {% with count=0 %}{% for s in slots %}{% if not s.is_booked and s.is_future %}{{ forloop.counter }}{% endif %}{% endfor %}{% endwith %}
+            </div>
+            <div class="stat-label">Available</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#ffe4e6,#fecdd3)">
+            <i class="fas fa-user-friends" style="color:#f43f5e"></i>
+        </div>
+        <div>
+            <div class="stat-value" style="color:#f43f5e">{{ booked_appointments.count }}</div>
+            <div class="stat-label">Appointments</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:{% if google_connected %}linear-gradient(135deg,#d1fae5,#a7f3d0){% else %}linear-gradient(135deg,#fef3c7,#fde68a){% endif %}">
+            <i class="fab fa-google" style="color:{% if google_connected %}#10b981{% else %}#f59e0b{% endif %}"></i>
+        </div>
+        <div>
+            <div class="stat-value" style="font-size:1rem;color:{% if google_connected %}#10b981{% else %}#f59e0b{% endif %}">
+                {% if google_connected %}Connected{% else %}Not linked{% endif %}
+            </div>
+            <div class="stat-label">Google Calendar</div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Grid -->
+<div class="grid grid-2" id="add-slot">
+    <!-- Add Slot Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <div class="title-icon icon-teal"><i class="fas fa-plus"></i></div>
+                Add Availability Slot
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{% url 'add_availability' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    {{ form.date }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Start Time</label>
+                    {{ form.start_time }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Time</label>
+                    {{ form.end_time }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-plus-circle"></i> Add Slot
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Slots -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <div class="title-icon icon-teal"><i class="fas fa-calendar"></i></div>
+                My Slots
+            </div>
+            <span style="font-size:0.8rem;color:#64748b">{{ slots.count }} total</span>
+        </div>
+        <div class="card-body" style="padding-top:12px;max-height:420px;overflow-y:auto">
+            {% if slots %}
+            {% for slot in slots %}
+            <div class="slot-row">
+                <div>
+                    <div style="font-weight:600;font-size:0.88rem">{{ slot.date|date:"D, M j Y" }}</div>
+                    <div style="color:#64748b;font-size:0.82rem;margin-top:2px">
+                        <i class="fas fa-clock" style="font-size:0.7rem"></i>
+                        {{ slot.start_time|time:"h:i A" }} – {{ slot.end_time|time:"h:i A" }}
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                    {% if slot.is_booked %}
+                    <span class="badge badge-red">Booked</span>
+                    {% elif slot.is_future %}
+                    <span class="badge badge-green">Available</span>
+                    {% else %}
+                    <span class="badge badge-gray">Past</span>
+                    {% endif %}
+                    {% if not slot.is_booked %}
+                    <form method="post" action="{% url 'delete_availability' slot.id %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this slot?')" style="padding:5px 10px">
+                            <i class="fas fa-trash" style="font-size:0.75rem"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty">
+                <div class="empty-icon"><i class="fas fa-calendar-times"></i></div>
+                <h4>No slots yet</h4>
+                <p>Add your first availability slot using the form on the left</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Appointments -->
+<div class="card" style="margin-top:24px" id="appointments">
+    <div class="card-header">
+        <div class="card-title">
+            <div class="title-icon icon-mint"><i class="fas fa-calendar-check"></i></div>
+            Patient Appointments
+        </div>
+        <span class="badge badge-blue">{{ booked_appointments.count }} total</span>
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if booked_appointments %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in booked_appointments %}
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.82rem;flex-shrink:0">
+                                    {{ appt.patient.first_name|first|upper }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600">{{ appt.patient.get_full_name|default:appt.patient.username }}</div>
+                                    <div style="color:#64748b;font-size:0.78rem">{{ appt.patient.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-weight:500">{{ appt.date|date:"M j, Y" }}</td>
+                        <td style="color:#64748b">{{ appt.start_time|time:"h:i A" }} – {{ appt.end_time|time:"h:i A" }}</td>
+                        <td><span class="badge badge-green">{{ appt.status|title }}</span></td>
+                        <td style="color:#64748b;font-size:0.82rem">{{ appt.notes|default:"—"|truncatechars:40 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">
+            <div class="empty-icon"><i class="fas fa-user-clock"></i></div>
+            <h4>No appointments yet</h4>
+            <p>Patients will appear here once they book your slots</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

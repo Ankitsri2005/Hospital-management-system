@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account – MediCare HMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; min-height: 100vh; background: #f0f9ff; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .container { width: 100%; max-width: 680px; }
+        .top { text-align: center; margin-bottom: 48px; }
+        .logo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; text-decoration: none; }
+        .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #0891b2, #10b981); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; }
+        .logo-text { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: #0e7490; }
+        .top h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+        .top p { color: #64748b; font-size: 1rem; }
+        .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+        .role-card { background: white; border-radius: 20px; border: 2px solid #e2e8f0; padding: 36px 28px; text-align: center; text-decoration: none; transition: all 0.25s; display: block; position: relative; overflow: hidden; }
+        .role-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; }
+        .role-card.doctor::before { background: linear-gradient(135deg, rgba(8,145,178,0.05), rgba(14,116,144,0.05)); }
+        .role-card.patient::before { background: linear-gradient(135deg, rgba(16,185,129,0.05), rgba(5,150,105,0.05)); }
+        .role-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.1); }
+        .role-card.doctor:hover { border-color: #0891b2; }
+        .role-card.patient:hover { border-color: #10b981; }
+        .role-card:hover::before { opacity: 1; }
+        .card-icon { width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 20px; }
+        .doctor .card-icon { background: linear-gradient(135deg, #0891b2, #0e7490); color: white; }
+        .patient .card-icon { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .card-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+        .card-desc { color: #64748b; font-size: 0.88rem; line-height: 1.6; margin-bottom: 24px; }
+        .card-features { text-align: left; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+        .feat { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #475569; }
+        .feat i { font-size: 0.7rem; }
+        .doctor .feat i { color: #0891b2; }
+        .patient .feat i { color: #10b981; }
+        .card-btn { display: block; padding: 11px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; text-align: center; border: none; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+        .doctor .card-btn { background: linear-gradient(135deg, #0891b2, #0e7490); color: white; box-shadow: 0 4px 12px rgba(8,145,178,0.3); }
+        .patient .card-btn { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+        .bottom { text-align: center; color: #64748b; font-size: 0.9rem; }
+        .bottom a { color: #0891b2; font-weight: 600; text-decoration: none; }
+        @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top">
+            <a href="/" class="logo">
+                <div class="logo-icon"><i class="fas fa-heartbeat"></i></div>
+                <span class="logo-text">MediCare HMS</span>
+            </a>
+            <h1>Join MediCare today</h1>
+            <p>Choose your role to get started</p>
+        </div>
+
+        <div class="cards">
+            <a href="{% url 'doctor_signup' %}" class="role-card doctor">
+                <div class="card-icon"><i class="fas fa-user-md"></i></div>
+                <div class="card-title">I'm a Doctor</div>
+                <div class="card-desc">Manage your schedule, set availability, and handle patient appointments.</div>
+                <div class="card-features">
+                    <div class="feat"><i class="fas fa-check-circle"></i>Set availability time slots</div>
+                    <div class="feat"><i class="fas fa-check-circle"></i>View & manage appointments</div>
+                    <div class="feat"><i class="fas fa-check-circle"></i>Google Calendar sync</div>
+                </div>
+                <div class="card-btn">Register as Doctor →</div>
+            </a>
+
+            <a href="{% url 'patient_signup' %}" class="role-card patient">
+                <div class="card-icon"><i class="fas fa-user"></i></div>
+                <div class="card-title">I'm a Patient</div>
+                <div class="card-desc">Find doctors, view their availability, and book appointments instantly.</div>
+                <div class="card-features">
+                    <div class="feat"><i class="fas fa-check-circle"></i>Browse available doctors</div>
+                    <div class="feat"><i class="fas fa-check-circle"></i>Book slots instantly</div>
+                    <div class="feat"><i class="fas fa-check-circle"></i>Email confirmation</div>
+                </div>
+                <div class="card-btn">Register as Patient →</div>
+            </a>
+        </div>
+
+        <div class="bottom">
+            Already have an account? <a href="{% url 'login' %}">Sign in here</a>
+        </div>
+    </div>
+</body>
+</html>

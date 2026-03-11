@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard – MediCare{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <p>Find doctors, book appointments, and manage your health schedule</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-3" style="margin-bottom:24px">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#e0f7fa,#b2ebf2)">
+            <i class="fas fa-calendar-check" style="color:#0891b2"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ appointments.count }}</div>
+            <div class="stat-label">My Appointments</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)">
+            <i class="fas fa-user-md" style="color:#10b981"></i>
+        </div>
+        <div>
+            <div class="stat-value" style="color:#10b981">{{ doctors.count }}</div>
+            <div class="stat-label">Doctors Available</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:{% if google_connected %}linear-gradient(135deg,#d1fae5,#a7f3d0){% else %}linear-gradient(135deg,#fef3c7,#fde68a){% endif %}">
+            <i class="fab fa-google" style="color:{% if google_connected %}#10b981{% else %}#f59e0b{% endif %}"></i>
+        </div>
+        <div>
+            <div class="stat-value" style="font-size:1rem;color:{% if google_connected %}#10b981{% else %}#f59e0b{% endif %}">
+                {% if google_connected %}Connected{% else %}Not linked{% endif %}
+            </div>
+            <div class="stat-label">Google Calendar</div>
+        </div>
+    </div>
+</div>
+
+<!-- My Appointments -->
+<div class="card" style="margin-bottom:24px" id="appointments">
+    <div class="card-header">
+        <div class="card-title">
+            <div class="title-icon icon-teal"><i class="fas fa-calendar-check"></i></div>
+            My Appointments
+        </div>
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if appointments %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Doctor</th><th>Specialization</th><th>Date</th><th>Time</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0891b2,#0e7490);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.82rem;flex-shrink:0">
+                                    {{ appt.doctor.first_name|first|upper }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600">Dr. {{ appt.doctor.get_full_name|default:appt.doctor.last_name }}</div>
+                                    <div style="color:#64748b;font-size:0.78rem">{{ appt.doctor.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-blue">{{ appt.doctor.specialization|default:"General" }}</span></td>
+                        <td style="font-weight:500">{{ appt.date|date:"M j, Y" }}</td>
+                        <td style="color:#64748b">{{ appt.start_time|time:"h:i A" }} – {{ appt.end_time|time:"h:i A" }}</td>
+                        <td>
+                            <span class="badge badge-green">{{ appt.status|title }}</span>
+                            {% if appt.google_event_id_patient %}
+                            <span class="badge badge-blue" style="margin-left:4px"><i class="fab fa-google"></i> Synced</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">
+            <div class="empty-icon"><i class="fas fa-calendar"></i></div>
+            <h4>No appointments yet</h4>
+            <p>Browse doctors below and book your first appointment</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Doctors -->
+<div id="doctors">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div>
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700">Available Doctors</h2>
+            <p style="color:#64748b;font-size:0.85rem;margin-top:2px">Click on a doctor to view their available slots</p>
+        </div>
+    </div>
+
+    {% if doctors %}
+    <div class="grid grid-auto">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <div class="doctor-avatar">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div style="font-weight:700;font-size:1rem;margin-bottom:4px">Dr. {{ doctor.get_full_name|default:doctor.username }}</div>
+            <span class="badge badge-blue" style="margin-bottom:12px">{{ doctor.specialization|default:"General Practice" }}</span>
+            <div style="color:#64748b;font-size:0.82rem;margin-bottom:16px">
+                <i class="fas fa-envelope" style="font-size:0.7rem;margin-right:4px"></i>{{ doctor.email }}
+            </div>
+            <a href="{% url 'doctor_slots' doctor.id %}" class="btn btn-outline btn-full btn-sm">
+                <i class="fas fa-calendar-alt"></i> View Available Slots
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty">
+            <div class="empty-icon"><i class="fas fa-user-md"></i></div>
+            <h4>No doctors registered yet</h4>
+            <p>Check back soon</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

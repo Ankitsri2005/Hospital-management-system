@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – MediCare HMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; background: #f0f9ff; }
+
+        .left-panel {
+            width: 45%;
+            background: linear-gradient(145deg, #0e7490 0%, #0891b2 50%, #10b981 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+            top: -100px; right: -100px;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+            bottom: -80px; left: -80px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 60px; }
+        .brand-icon { width: 44px; height: 44px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; backdrop-filter: blur(10px); }
+        .brand-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: white; }
+
+        .hero-tag { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 500; display: inline-block; margin-bottom: 24px; backdrop-filter: blur(10px); }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 700; color: white; line-height: 1.25; margin-bottom: 16px; }
+        .hero-sub { color: rgba(255,255,255,0.75); font-size: 1rem; line-height: 1.6; max-width: 340px; margin-bottom: 40px; }
+
+        .features { display: flex; flex-direction: column; gap: 14px; }
+        .feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.85); font-size: 0.9rem; }
+        .feat-dot { width: 8px; height: 8px; background: rgba(255,255,255,0.6); border-radius: 50%; flex-shrink: 0; }
+
+        .right-panel { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+
+        .form-card { width: 100%; max-width: 420px; }
+
+        .form-top { margin-bottom: 36px; }
+        .form-top h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #0f172a; }
+        .form-top p { color: #64748b; font-size: 0.9rem; margin-top: 6px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 0.82rem; font-weight: 600; color: #0f172a; margin-bottom: 7px; }
+        .input-wrap { position: relative; }
+        .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem; }
+        .form-control { width: 100%; padding: 11px 14px 11px 40px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; color: #0f172a; background: white; outline: none; transition: all 0.2s; }
+        .form-control:focus { border-color: #0891b2; box-shadow: 0 0 0 3px rgba(8,145,178,0.1); }
+
+        .btn-submit { width: 100%; padding: 13px; background: linear-gradient(135deg, #0891b2, #0e7490); color: white; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(8,145,178,0.35); }
+
+        .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+        .divider hr { flex: 1; border: none; border-top: 1px solid #e2e8f0; }
+        .divider span { color: #94a3b8; font-size: 0.8rem; }
+
+        .signup-link { text-align: center; font-size: 0.88rem; color: #64748b; }
+        .signup-link a { color: #0891b2; font-weight: 600; text-decoration: none; }
+        .signup-link a:hover { text-decoration: underline; }
+
+        .alert { padding: 11px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; background: #ffe4e6; color: #be123c; border-left: 3px solid #f43f5e; }
+
+        @media (max-width: 768px) {
+            .left-panel { display: none; }
+            .right-panel { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="left-panel">
+        <div class="brand">
+            <div class="brand-icon"><i class="fas fa-heartbeat"></i></div>
+            <span class="brand-text">MediCare HMS</span>
+        </div>
+        <span class="hero-tag">🏥 Hospital Management System</span>
+        <h1 class="hero-title">Healthcare, simplified for everyone</h1>
+        <p class="hero-sub">Connecting doctors and patients seamlessly. Book appointments, manage availability, and stay organized.</p>
+        <div class="features">
+            <div class="feature"><div class="feat-dot"></div>Doctors set availability, patients book instantly</div>
+            <div class="feature"><div class="feat-dot"></div>Google Calendar sync for reminders</div>
+            <div class="feature"><div class="feat-dot"></div>Email notifications on every booking</div>
+            <div class="feature"><div class="feat-dot"></div>Zero double bookings, guaranteed</div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="form-card">
+            <div class="form-top">
+                <h2>Welcome back 👋</h2>
+                <p>Sign in to your MediCare account</p>
+            </div>
+
+            {% for message in messages %}
+            <div class="alert"><i class="fas fa-exclamation-circle"></i>{{ message }}</div>
+            {% endfor %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" name="username" class="form-control" placeholder="your@email.com" required autofocus>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+
+            <div class="divider"><hr><span>or</span><hr></div>
+            <div class="signup-link">
+                Don't have an account? <a href="{% url 'signup_choose' %}">Create one free</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

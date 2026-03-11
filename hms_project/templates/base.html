@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediCare HMS{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --teal: #0891b2; --teal-dark: #0e7490; --teal-light: #e0f7fa;
+            --mint: #10b981; --mint-light: #d1fae5;
+            --coral: #f43f5e; --amber: #f59e0b;
+            --bg: #f0f9ff; --surface: #ffffff; --surface2: #f8fafc;
+            --text: #0f172a; --text-muted: #64748b; --border: #e2e8f0;
+            --shadow: 0 4px 24px rgba(8,145,178,0.08);
+            --shadow-lg: 0 12px 48px rgba(8,145,178,0.15);
+            --radius: 16px; --radius-sm: 10px;
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Navbar */
+        .navbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 12px rgba(0,0,0,0.06); }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--teal), var(--mint)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; }
+        .brand-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--teal-dark); }
+        .brand-name span { color: var(--mint); }
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .user-pill { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 50px; padding: 5px 14px 5px 6px; }
+        .user-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: white; }
+        .avatar-doctor { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); }
+        .avatar-patient { background: linear-gradient(135deg, var(--mint), #059669); }
+        .user-name { font-size: 0.85rem; font-weight: 500; }
+        .role-badge { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .role-doctor { background: var(--teal-light); color: var(--teal-dark); }
+        .role-patient { background: var(--mint-light); color: #047857; }
+        .btn-nav { padding: 7px 14px; border-radius: 50px; font-size: 0.82rem; font-weight: 500; border: 1px solid var(--border); cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: all 0.2s; color: var(--text-muted); background: transparent; }
+        .btn-nav:hover { background: var(--surface2); color: var(--text); }
+        .gcal-badge { font-size: 0.75rem; padding: 5px 12px; border-radius: 20px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+        .gcal-connected { background: var(--mint-light); color: #047857; }
+        .gcal-disconnected { background: #fef3c7; color: #92400e; }
+
+        /* Layout */
+        .layout { display: flex; min-height: calc(100vh - 64px); }
+        .sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 12px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+        .sidebar-section { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 0 12px; margin-bottom: 8px; margin-top: 20px; }
+        .sidebar-section:first-child { margin-top: 0; }
+        .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.15s; margin-bottom: 2px; }
+        .nav-link:hover { background: var(--teal-light); color: var(--teal-dark); }
+        .nav-link .icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; background: var(--surface2); transition: all 0.15s; }
+        .nav-link:hover .icon { background: var(--teal); color: white; }
+        .main { flex: 1; padding: 32px; overflow-x: hidden; max-width: 1200px; }
+
+        /* Alerts */
+        .alert { padding: 12px 18px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .alert-success { background: var(--mint-light); color: #047857; border-left: 3px solid var(--mint); }
+        .alert-error, .alert-danger { background: #ffe4e6; color: #be123c; border-left: 3px solid var(--coral); }
+        .alert-info { background: var(--teal-light); color: var(--teal-dark); border-left: 3px solid var(--teal); }
+        .alert-warning { background: #fef3c7; color: #92400e; border-left: 3px solid var(--amber); }
+        .alert-close { margin-left: auto; background: none; border: none; cursor: pointer; opacity: 0.5; font-size: 1.1rem; line-height: 1; }
+        .alert-close:hover { opacity: 1; }
+
+        /* Cards */
+        .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .card-header { padding: 20px 24px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+        .card-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .title-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+        .icon-teal { background: var(--teal-light); color: var(--teal); }
+        .icon-mint { background: var(--mint-light); color: var(--mint); }
+        .icon-coral { background: #ffe4e6; color: var(--coral); }
+        .card-body { padding: 20px 24px; }
+
+        /* Stat cards */
+        .stat-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 20px 24px; display: flex; align-items: center; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .stat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .stat-value { font-size: 2rem; font-weight: 700; line-height: 1; }
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600; border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+        .btn-primary { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: white; box-shadow: 0 4px 12px rgba(8,145,178,0.3); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(8,145,178,0.4); color: white; }
+        .btn-success { background: linear-gradient(135deg, var(--mint), #059669); color: white; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+        .btn-success:hover { transform: translateY(-1px); color: white; }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); }
+        .btn-outline:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+        .btn-danger { background: transparent; border: 1.5px solid #fecdd3; color: var(--coral); }
+        .btn-danger:hover { background: #ffe4e6; }
+        .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+        .btn-full { width: 100%; justify-content: center; }
+
+        /* Form */
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.88rem; font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+        .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(8,145,178,0.1); }
+        .is-invalid { border-color: var(--coral) !important; }
+        .invalid-feedback { color: var(--coral); font-size: 0.78rem; margin-top: 4px; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th { text-align: left; padding: 10px 16px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); background: var(--surface2); border-bottom: 1px solid var(--border); }
+        tbody td { padding: 14px 16px; font-size: 0.88rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--surface2); }
+
+        /* Badges */
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; }
+        .badge-green { background: var(--mint-light); color: #047857; }
+        .badge-red { background: #ffe4e6; color: #be123c; }
+        .badge-gray { background: #f1f5f9; color: var(--text-muted); }
+        .badge-blue { background: var(--teal-light); color: var(--teal-dark); }
+
+        /* Grid */
+        .grid { display: grid; gap: 20px; }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-2 { grid-template-columns: 1fr 1.8fr; }
+        .grid-auto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+        /* Page header */
+        .page-header { margin-bottom: 28px; }
+        .page-header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+        .page-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+        /* Doctor card */
+        .doctor-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; transition: all 0.2s; }
+        .doctor-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: rgba(8,145,178,0.3); }
+        .doctor-avatar { width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, var(--teal), var(--teal-dark)); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; margin-bottom: 14px; }
+
+        /* Slot card */
+        .slot-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .slot-row:last-child { border-bottom: none; }
+
+        /* Empty state */
+        .empty { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+        .empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.25; }
+        .empty h4 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+        .empty p { font-size: 0.85rem; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--surface); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 460px; box-shadow: var(--shadow-lg); animation: pop 0.2s ease; }
+        @keyframes pop { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+        .modal-sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main { padding: 16px; }
+            .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <div class="brand-icon"><i class="fas fa-heartbeat"></i></div>
+        <span class="brand-name">Medi<span>Care</span></span>
+    </a>
+    {% if user.is_authenticated %}
+    <div class="nav-right">
+        {% if not user.google_credentials %}
+        <a href="{% url 'google_auth_init' %}" class="btn-nav"><i class="fab fa-google"></i> Connect Calendar</a>
+        {% else %}
+        <span class="gcal-badge gcal-connected"><i class="fab fa-google"></i> Calendar ✓</span>
+        {% endif %}
+        <div class="user-pill">
+            <div class="user-avatar {% if user.is_doctor %}avatar-doctor{% else %}avatar-patient{% endif %}">
+                {{ user.first_name|first|default:user.username|first|upper }}
+            </div>
+            <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+            <span class="role-badge {% if user.is_doctor %}role-doctor{% else %}role-patient{% endif %}">{{ user.role }}</span>
+        </div>
+        <a href="{% url 'logout' %}" class="btn-nav"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+    {% endif %}
+</nav>
+
+<div class="layout">
+    {% if user.is_authenticated %}
+    <aside class="sidebar">
+        <div class="sidebar-section">Navigation</div>
+        {% if user.is_doctor %}
+        <a href="{% url 'doctor_dashboard' %}" class="nav-link"><div class="icon"><i class="fas fa-th-large"></i></div>Dashboard</a>
+        <a href="{% url 'doctor_dashboard' %}#add-slot" class="nav-link"><div class="icon"><i class="fas fa-plus"></i></div>Add Slot</a>
+        <a href="{% url 'doctor_dashboard' %}#appointments" class="nav-link"><div class="icon"><i class="fas fa-calendar-check"></i></div>Appointments</a>
+        {% else %}
+        <a href="{% url 'patient_dashboard' %}" class="nav-link"><div class="icon"><i class="fas fa-th-large"></i></div>Dashboard</a>
+        <a href="{% url 'patient_dashboard' %}#doctors" class="nav-link"><div class="icon"><i class="fas fa-user-md"></i></div>Find Doctors</a>
+        <a href="{% url 'patient_dashboard' %}#appointments" class="nav-link"><div class="icon"><i class="fas fa-calendar"></i></div>My Bookings</a>
+        {% endif %}
+        <div class="sidebar-section">Account</div>
+        {% if not user.google_credentials %}
+        <a href="{% url 'google_auth_init' %}" class="nav-link"><div class="icon"><i class="fab fa-google"></i></div>Connect Calendar</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="nav-link"><div class="icon"><i class="fas fa-sign-out-alt"></i></div>Logout</a>
+    </aside>
+    {% endif %}
+
+    <main class="main">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+            {% if 'success' in message.tags %}<i class="fas fa-check-circle"></i>
+            {% elif 'error' in message.tags %}<i class="fas fa-times-circle"></i>
+            {% elif 'warning' in message.tags %}<i class="fas fa-exclamation-triangle"></i>
+            {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+            {{ message }}
+            <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
